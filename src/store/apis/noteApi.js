@@ -3,7 +3,7 @@ import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
 const noteApi = createApi({
   reducerPath: "notesApi",
   baseQuery: fetchBaseQuery({
-    baseUrl: process.env.REACT_APP_BASEURL + "/api/notes",
+    baseUrl: import.meta.env.VITE_API_URL + "/api/notes",
     credentials: "include",
   }),
 

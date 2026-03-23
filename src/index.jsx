@@ -10,5 +10,5 @@ const el = ReactDOM.createRoot(root);
 el.render(
   <Provider store={store}>
     <App />
-  </Provider>
+  </Provider>,
 );
