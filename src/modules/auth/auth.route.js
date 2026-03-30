@@ -6,9 +6,9 @@ const {
   verifyEmail,
   forgotPassword,
   resetPassword,
-} = require("../controllers/auth.controller");
+} = require("./auth.controller");
 
-const auth = require("../middleware/auth");
+const auth = require("../../middleware/auth.middleware");
 
 router.post("/", registerUser);
 router.post("/login", login);

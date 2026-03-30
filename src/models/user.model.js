@@ -1,7 +1,9 @@
 const { Schema, model } = require("mongoose");
 const { Unauthorized } = require("http-errors");
-const bcrypt = require("bcrypt");
+const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
+
+const { v4: uuid4 } = require("uuid");
 
 const userSchema = new Schema(
   {
@@ -29,10 +31,6 @@ const userSchema = new Schema(
       default: "none",
     },
 
-    token: {
-      type: String,
-    },
-
     isVerified: {
       type: Boolean,
       default: false,
@@ -42,14 +40,9 @@ const userSchema = new Schema(
       token: String,
       expiry: Date,
     },
-
-    emailVerification: {
-      token: String,
-      expiry: Date,
-    },
   },
 
-  { timestamps: true }
+  { timestamps: true },
 );
 
 userSchema.methods.toJSON = function () {
@@ -62,7 +55,9 @@ userSchema.methods.toJSON = function () {
 
 userSchema.statics.findByCredentials = async ({ email, password }) => {
   const user = await User.findOne({ email });
-  if (!user) throw new Unauthorized("Email & password are invalid.");
+  if (!user || !user.isVerified) {
+    throw new Unauthorized("Email & password are invalid.");
+  }
 
   const isEqual = await bcrypt.compare(password, user.password);
   if (!isEqual) throw new Unauthorized("Email & password are invalid.");
@@ -71,11 +66,10 @@ userSchema.statics.findByCredentials = async ({ email, password }) => {
 };
 
 userSchema.methods.generateAuthToken = async function () {
+  const jti = uuid4();
   const _id = this._id.toString();
-  const token = jwt.sign({ _id }, process.env.SECRET_KEY);
-  this.token = token;
-  await this.save();
-  return token;
+  const token = jwt.sign({ sub: _id, jti }, process.env.SECRET_KEY);
+  return { token, jti };
 };
 
 userSchema.methods.generateVerifyMailToken = async function () {

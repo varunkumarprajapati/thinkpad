@@ -1,35 +1,15 @@
 require("dotenv").config();
+
 require("express-async-errors");
-const cors = require("cors");
-const cookieParser = require("cookie-parser");
 
-const auth = require("./middleware/auth");
+const db = require("./database/db");
 
-const noteRoute = require("./routes/noteRoute");
-const userRoute = require("./routes/userRoute");
-const authRoute = require("./routes/authRoute");
-const error = require("./middleware/error");
+const app = require("./app");
 
-const corsOptions = require("./config/cors");
+async function main() {
+  await db.connect();
+  app.listen(process.env.PORT);
+}
 
-const express = require("express");
-const app = express();
-
-app.use(cookieParser());
-app.use(express.json());
-
-app.use(cors(corsOptions));
-app.options("*", cors(corsOptions));
-
-app.get("/", (req, res) => {
-  res.send("<h1>Home Page</h1>");
-});
-
-app.use("/api/auth", authRoute);
-app.use("/api/users", userRoute);
-app.use("/api/notes", auth, noteRoute);
-
-app.use(error);
-
-require("./database/db");
-app.listen(process.env.PORT);
+if (require.main == module) main();
+else process.exit(1);

@@ -1,15 +1,15 @@
-const { updateUser, deleteUser } = require("../services/userService");
+const userService = require("../services/userService");
 
 exports.getUser = async (req, res) => {
-  res.send(req.user);
+  return res.json(req.user);
 };
 
 exports.updateUser = async (req, res) => {
-  await updateUser({ _id: req.user._id, ...req.body });
-  res.send();
+  await userService.updateUser({ _id: req.user.userId, ...req.body });
+  res.json({ message: "User updated successfully" });
 };
 
 exports.deleteUser = async (req, res) => {
-  await deleteUser(req.user._id);
-  res.status(204).send();
+  await userService.deleteUser(req.user.userId);
+  res.status(204).json();
 };

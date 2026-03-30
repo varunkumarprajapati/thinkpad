@@ -1,14 +1,15 @@
+const { redis } = require("../../database/redis");
 const {
   registerUser,
   login,
   verifyEmail,
   forgotPassword,
   resetPassword,
-} = require("../services/authService");
+} = require("./auth.service");
 
 exports.registerUser = async (req, res) => {
   await registerUser(req.body);
-  res.status(201).send();
+  return res.status(201).json({ message: "Account created Successfully" });
 };
 
 exports.login = async (req, res) => {
@@ -18,15 +19,14 @@ exports.login = async (req, res) => {
     httpOnly: true,
     sameSite: isProd ? "None" : "Lax",
     secure: isProd,
+    maxAge: Number(process.env.ACCESS_TOKEN_EXPIRES_IN),
   };
 
   res.cookie("access_token", token, tokenOption);
-  res.send();
+  return res.json();
 };
 
 exports.logout = async (req, res) => {
-  req.user.token = "";
-  await req.user.save();
   const isProd = process.env.NODE_ENV === "production";
   const tokenOption = {
     httpOnly: true,
@@ -34,20 +34,21 @@ exports.logout = async (req, res) => {
     secure: isProd,
   };
   res.clearCookie("access_token", tokenOption);
-  res.status(204).send();
+  redis.del(`sessions:access:${req.user._id}:${req.user.jti}`);
+  return res.status(204).json();
 };
 
 exports.verifyEmail = async (req, res) => {
   await verifyEmail(req.query.token);
-  res.status(204).send();
+  return res.status(204).json();
 };
 
 exports.forgotPassword = async (req, res) => {
   await forgotPassword(req.body);
-  res.status(204).send();
+  res.status(204).json();
 };
 
 exports.resetPassword = async (req, res) => {
   await resetPassword(req.body);
-  res.status(204).send();
+  res.status(204).json();
 };

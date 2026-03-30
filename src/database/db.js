@@ -1,9 +1,10 @@
-const { connect } = require("mongoose");
+const mn = require("mongoose");
 
-main()
-  .then(() => console.log("db connected..."))
-  .catch((err) => console.error(err));
-
-async function main() {
-  await connect(process.env.DB_URL);
-}
+module.exports = {
+  async connect() {
+    console.info("DB Connecting...");
+    if (!process.env.MONGO_URL) throw new Error("No Mongo URL");
+    await mn.connect(process.env.MONGO_URL);
+    console.log("DB Connected");
+  },
+};
