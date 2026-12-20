@@ -1,4 +1,5 @@
 const { redis } = require("../../database/redis");
+const { env } = require("../../config/env.ts");
 const {
   registerUser,
   login,
@@ -14,12 +15,12 @@ exports.registerUser = async (req, res) => {
 
 exports.login = async (req, res) => {
   const { token } = await login(req.body);
-  const isProd = process.env.NODE_ENV === "production";
+  const isProd = env.NODE_ENV === "production";
   const tokenOption = {
     httpOnly: true,
     sameSite: isProd ? "None" : "Lax",
     secure: isProd,
-    maxAge: Number(process.env.ACCESS_TOKEN_EXPIRES_IN),
+    maxAge: env.ACCESS_TOKEN_EXPIRES_IN,
   };
 
   res.cookie("access_token", token, tokenOption);
@@ -27,7 +28,7 @@ exports.login = async (req, res) => {
 };
 
 exports.logout = async (req, res) => {
-  const isProd = process.env.NODE_ENV === "production";
+  const isProd = env.NODE_ENV === "production";
   const tokenOption = {
     httpOnly: true,
     sameSite: isProd ? "None" : "Lax",

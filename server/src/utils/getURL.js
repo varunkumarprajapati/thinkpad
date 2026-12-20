@@ -1,8 +1,8 @@
-const { FRONTEND_DOMAIN, DOMAIN, NODE_ENV } = process.env;
+const { env } = require("../config/env.ts");
 
 function getFrontendUrl() {
-  const protocol = NODE_ENV === "production" ? "https://" : "http://";
-  return `${protocol}${FRONTEND_DOMAIN}`;
+  const protocol = env.NODE_ENV === "production" ? "https://" : "http://";
+  return `${protocol}${env.FRONTEND_DOMAIN}`;
 }
 
 // function getBackendUrl() {

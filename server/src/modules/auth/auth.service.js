@@ -2,6 +2,7 @@ const crypto = require("crypto");
 const { Conflict, Unauthorized, NotFound } = require("http-errors");
 
 const { redis } = require("../../database/redis");
+const { env } = require("../../config/env.ts");
 const User = require("../../models/user.model");
 
 const { addEmailToQueue } = require("./auth.queue");
@@ -49,7 +50,7 @@ exports.login = async ({ email, password }) => {
     `sessions:access:${user._id}:${jti}`,
     "active",
     "EX",
-    process.env.ACCESS_TOKEN_EXPIRES_IN,
+    env.ACCESS_TOKEN_EXPIRES_IN,
   );
 
   return { user, token };

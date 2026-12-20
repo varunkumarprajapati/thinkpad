@@ -2,6 +2,7 @@ const { Schema, model } = require("mongoose");
 const { Unauthorized } = require("http-errors");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
+const { env } = require("../config/env.ts");
 
 const { v4: uuid4 } = require("uuid");
 
@@ -68,13 +69,13 @@ userSchema.statics.findByCredentials = async ({ email, password }) => {
 userSchema.methods.generateAuthToken = async function () {
   const jti = uuid4();
   const _id = this._id.toString();
-  const token = jwt.sign({ sub: _id, jti }, process.env.SECRET_KEY);
+  const token = jwt.sign({ sub: _id, jti }, env.SECRET_KEY);
   return { token, jti };
 };
 
 userSchema.methods.generateVerifyMailToken = async function () {
   const _id = this._id.toString();
-  const token = jwt.sign({ _id }, process.env.SECRET_KEY);
+  const token = jwt.sign({ _id }, env.SECRET_KEY);
 
   return token;
 };
