@@ -1,12 +1,11 @@
-const auth = require("../middleware/auth.middleware");
-
-const express = require("express");
+import auth from "../middleware/auth.middleware.ts";
+import express from "express";
 const router = express.Router();
-const {
+import {
   updateUser,
   deleteUser,
   getUser,
-} = require("../controllers/user.controller");
+} from "../controllers/user.controller.js";
 
 router.use(auth); // Protect all routes after this middleware
 
@@ -14,4 +13,4 @@ router.get("/me", getUser);
 router.patch("/update/me", updateUser);
 router.delete("/delete/me", deleteUser);
 
-module.exports = router;
+export default router;

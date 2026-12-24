@@ -1,4 +1,4 @@
-const { redis } = require("../database/redis");
+const { redis } = require("../database/redis.ts");
 const User = require("../models/user.model");
 
 class UserService {

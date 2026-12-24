@@ -1,0 +1,4 @@
+export const EXPIRY = {
+  VERIFICATION_LINK_EXPIRE_IN: 24 * 60 * 60 * 1000,
+  FORGOT_PASSWORD_LINK_EXPIRE_IN: 15 * 60 * 60 * 1000,
+} as const;
