@@ -1,9 +1,9 @@
 import { createHash, randomBytes } from "node:crypto";
 import createError from "http-errors";
 import { EXPIRY } from "./auth.constants.ts";
-import type { Redis } from "ioredis";
+import type Redis from "ioredis";
+import type User from "../user/user.model.ts";
 import type {
-  AuthUserRepository,
   LoginInput,
   RegisterUserInput,
   ResetPasswordInput,
@@ -12,26 +12,25 @@ import { MAIL_JOBS } from "../email/email.constants.ts";
 import type { AddEmailToQueue } from "../email/email.types.ts";
 
 export class AuthService {
-  private readonly redis: Pick<Redis, "set" | "getdel">;
-  private readonly userRepository: AuthUserRepository;
+  private readonly redis: Redis;
+  private readonly userModel: typeof User;
   private readonly addEmailToQueue: AddEmailToQueue;
   private readonly accessTokenExpiresIn: number;
 
   constructor(
-    redis: Pick<Redis, "set" | "getdel">,
-    userRepository: AuthUserRepository,
+    redis: Redis,
+    userModel: typeof User,
     addEmailToQueue: AddEmailToQueue,
     accessTokenExpiresIn: number,
   ) {
     this.redis = redis;
-    this.userRepository = userRepository;
+    this.userModel = userModel;
     this.addEmailToQueue = addEmailToQueue;
     this.accessTokenExpiresIn = accessTokenExpiresIn;
   }
 
   async registerUser({ username, email, password }: RegisterUserInput) {
-    const { userRepository, redis, addEmailToQueue } = this;
-    let user = await userRepository.findOne({ email });
+    let user = await this.userModel.findOne({ email });
 
     if (user?.isVerified) throw createError.Conflict("Email already in use.");
 
@@ -41,17 +40,17 @@ export class AuthService {
       Object.assign(user, { username, email, password });
       await user.save();
     } else {
-      user = await userRepository.create({ username, email, password });
+      user = await this.userModel.create({ username, email, password });
     }
 
-    await redis.set(
+    await this.redis.set(
       `auth:verify:${hashedToken}`,
       user._id.toString(),
       "EX",
       EXPIRY.VERIFICATION_LINK_EXPIRE_IN,
     );
 
-    await addEmailToQueue(MAIL_JOBS.AUTH_EMAIL_VERIFICATION, {
+    await this.addEmailToQueue(MAIL_JOBS.AUTH_EMAIL_VERIFICATION, {
       to: user.email,
       token,
       username: user.username,
@@ -59,34 +58,32 @@ export class AuthService {
   }
 
   async login({ email, password }: LoginInput) {
-    const { userRepository, redis, accessTokenExpiresIn } = this;
-    const user = await userRepository.findByCredentials({ email, password });
+    const user = await this.userModel.findByCredentials({ email, password });
     const { token, jti } = await user.generateAuthToken();
 
-    await redis.set(
+    await this.redis.set(
       `sessions:access:${user._id}:${jti}`,
       "active",
       "EX",
-      accessTokenExpiresIn,
+      this.accessTokenExpiresIn,
     );
 
     return { user, token };
   }
 
   async verifyEmail(token: string) {
-    const { redis, userRepository, addEmailToQueue } = this;
     const hashedToken = createHash("sha256").update(token).digest("hex");
-    const userId = await redis.getdel(`auth:verify:${hashedToken}`);
+    const userId = await this.redis.getdel(`auth:verify:${hashedToken}`);
 
     if (!userId) throw createError.Unauthorized("Token is invalid or expired");
 
-    const user = await userRepository.findById(userId);
+    const user = await this.userModel.findById(userId);
     if (!user) throw createError.NotFound("User not found");
 
     user.isVerified = true;
     await user.save();
 
-    await addEmailToQueue(MAIL_JOBS.AUTH_WELCOME, {
+    await this.addEmailToQueue(MAIL_JOBS.AUTH_WELCOME, {
       to: user.email,
       username: user.username,
     });
@@ -99,20 +96,19 @@ export class AuthService {
   }
 
   async forgotPassword({ email }: { email: string }) {
-    const { userRepository, redis, addEmailToQueue } = this;
-    const user = await userRepository.findOne({ email });
+    const user = await this.userModel.findOne({ email });
     if (!user) throw createError.NotFound("User not found with given email");
 
     const { token, hashedToken } = this.generateVerificationToken();
 
-    await redis.set(
+    await this.redis.set(
       `auth:forget:${hashedToken}`,
       user._id.toString(),
       "EX",
       EXPIRY.FORGOT_PASSWORD_LINK_EXPIRE_IN,
     );
 
-    addEmailToQueue(MAIL_JOBS.AUTH_FORGOT_PASSWORD, {
+    await this.addEmailToQueue(MAIL_JOBS.AUTH_FORGOT_PASSWORD, {
       to: email,
       token,
       username: user.username,
@@ -120,13 +116,12 @@ export class AuthService {
   }
 
   async resetPassword({ password, token }: ResetPasswordInput) {
-    const { redis, userRepository } = this;
     const hashedToken = createHash("sha256").update(token).digest("hex");
-    const userId = await redis.getdel(`auth:forget:${hashedToken}`);
+    const userId = await this.redis.getdel(`auth:forget:${hashedToken}`);
 
     if (!userId) throw createError.Unauthorized("Token expired or invalid");
 
-    const user = await userRepository.findById(userId);
+    const user = await this.userModel.findById(userId);
     if (!user) throw createError.NotFound("User not found");
 
     user.password = password;

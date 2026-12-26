@@ -1,12 +1,11 @@
 import express from "express";
 import auth from "../../middleware/auth.middleware.ts";
 import { redis } from "../../database/redis.ts";
-import User from "../../models/user.model.js";
+import User from "../user/user.model.ts";
 import { env } from "../../config/env.ts";
 import { AuthController } from "./auth.controller.ts";
 import { addEmailToQueue } from "../email/email.queue.ts";
 import { AuthService } from "./auth.service.ts";
-import type { AuthUserRepository } from "./auth.types.ts";
 import { validateRequest } from "../../middleware/validate-request.ts";
 import {
   forgotPasswordRequestSchema,
@@ -18,12 +17,9 @@ import {
 } from "./auth.schemas.ts";
 
 const router = express.Router();
-// The legacy JS model's custom static is not included in its inferred Mongoose type.
-const userRepository = User as unknown as AuthUserRepository;
-
 const authService = new AuthService(
   redis,
-  userRepository,
+  User,
   addEmailToQueue,
   env.ACCESS_TOKEN_EXPIRES_IN,
 );

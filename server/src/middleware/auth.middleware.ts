@@ -1,6 +1,6 @@
 import { redis } from "../database/redis.ts";
 import { env } from "../config/env.ts";
-import User from "../models/user.model.js";
+import User from "../modules/user/user.model.ts";
 import createHttpError from "http-errors";
 import jwt from "jsonwebtoken";
 import type { NextFunction, Request, Response } from "express";

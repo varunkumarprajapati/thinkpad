@@ -1,6 +1,6 @@
 import createError from "http-errors";
 import type { Request, Response } from "express";
-import type { Redis } from "ioredis";
+import type Redis from "ioredis";
 import type { Environment } from "../../types/env.types.ts";
 import type { AuthService } from "./auth.service.ts";
 import type {
@@ -14,7 +14,7 @@ import type { ValidatedRequestLocals } from "../../middleware/validate-request.t
 
 export class AuthController {
   private readonly authService: AuthService;
-  private readonly redis: Pick<Redis, "del">;
+  private readonly redis: Redis;
   private readonly config: Pick<
     Environment,
     "NODE_ENV" | "ACCESS_TOKEN_EXPIRES_IN"
@@ -22,8 +22,11 @@ export class AuthController {
 
   constructor(
     authService: AuthService,
-    redis: Pick<Redis, "del">,
-    config: Pick<Environment, "NODE_ENV" | "ACCESS_TOKEN_EXPIRES_IN">,
+    redis: Redis,
+    config: Pick<
+      Environment,
+      "NODE_ENV" | "ACCESS_TOKEN_EXPIRES_IN"
+    >,
   ) {
     this.authService = authService;
     this.redis = redis;
