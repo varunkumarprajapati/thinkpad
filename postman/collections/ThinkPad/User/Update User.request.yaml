@@ -1,0 +1,11 @@
+$kind: http-request
+url: "{{URL}}/api/users/update/me"
+method: PATCH
+body:
+  type: json
+  content: |-
+    {
+        "username": "example"
+    }
+settings: {}
+order: 3000

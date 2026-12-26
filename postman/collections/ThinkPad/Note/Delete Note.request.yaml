@@ -1,0 +1,7 @@
+$kind: http-request
+url: "{{URL}}/api/notes/delete/:id"
+method: DELETE
+pathVariables:
+  id: 6b2f5374263e631f7902d471
+settings: {}
+order: 4000

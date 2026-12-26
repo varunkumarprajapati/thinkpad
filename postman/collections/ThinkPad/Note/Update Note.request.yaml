@@ -1,0 +1,14 @@
+$kind: http-request
+url: "{{URL}}/api/notes/update/:id"
+method: PATCH
+pathVariables:
+  id: 6b2f5374263e631f7902d471
+body:
+  type: json
+  content: |-
+    {
+        "content": "Never....",
+        "isArchive": true
+    }
+settings: {}
+order: 3000

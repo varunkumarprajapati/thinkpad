@@ -1,0 +1,12 @@
+$kind: http-request
+url: "{{URL}}/api/notes/create"
+method: POST
+body:
+  type: json
+  content: |-
+    {
+        "title": "Today we are going to ",
+        "content": "No more fun"
+    }
+settings: {}
+order: 2000

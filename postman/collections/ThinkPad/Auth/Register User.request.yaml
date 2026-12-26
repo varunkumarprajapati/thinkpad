@@ -1,0 +1,13 @@
+$kind: http-request
+url: "{{URL}}/api/auth/"
+method: POST
+body:
+  type: json
+  content: |-
+    {
+        "email": "example@mail.com",
+        "password": "exampe123",
+        "username": "example"
+    }
+settings: {}
+order: 1000

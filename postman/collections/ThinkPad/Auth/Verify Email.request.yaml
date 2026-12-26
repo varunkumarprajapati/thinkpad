@@ -1,0 +1,25 @@
+$kind: http-request
+url: "{{URL}}/api/auth/verify-email?token=<verification-token>"
+method: GET
+queryParams:
+  - key: token
+    value: <verification-token>
+    $type: |-
+      {
+        "type": "",
+        "format": "",
+        "required": false,
+        "deprecated": false,
+        "default": "",
+        "enum": [],
+        "pattern": "",
+        "minLength": "",
+        "maxLength": "",
+        "minItems": "",
+        "maxItems": "",
+        "minimum": "",
+        "maximum": "",
+        "uniqueItems": false
+      }
+settings: {}
+order: 2000
