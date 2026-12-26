@@ -1,5 +1,5 @@
 import createHttpError from "http-errors";
-import type Redis from "ioredis";
+import type { Redis } from "ioredis";
 import type User from "./user.model.ts";
 import type { UpdateUserInput } from "./user.types.ts";
 import type { PublicUser } from "./user.types.ts";

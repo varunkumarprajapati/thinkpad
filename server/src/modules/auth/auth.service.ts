@@ -1,7 +1,7 @@
 import { createHash, randomBytes } from "node:crypto";
 import createError from "http-errors";
 import { EXPIRY } from "./auth.constants.ts";
-import type Redis from "ioredis";
+import type { Redis } from "ioredis";
 import type User from "../user/user.model.ts";
 import type {
   LoginInput,
@@ -50,7 +50,7 @@ export class AuthService {
       EXPIRY.VERIFICATION_LINK_EXPIRE_IN,
     );
 
-    await this.addEmailToQueue(MAIL_JOBS.AUTH_EMAIL_VERIFICATION, {
+    this.addEmailToQueue(MAIL_JOBS.AUTH_EMAIL_VERIFICATION, {
       to: user.email,
       token,
       username: user.username,

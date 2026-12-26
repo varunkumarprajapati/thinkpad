@@ -1,6 +1,6 @@
 import createError from "http-errors";
 import type { Request, Response } from "express";
-import type Redis from "ioredis";
+import type { Redis } from "ioredis";
 import type { Environment } from "../../types/env.types.ts";
 import type { AuthService } from "./auth.service.ts";
 import type {

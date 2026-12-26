@@ -16,5 +16,5 @@ const templateService = new TemplateService();
 export const emailService = new EmailService(
   provider,
   templateService,
-  `ThinkPad Support`,
+  `ThinkPad Support ${env.EMAIL_USER}`,
 );

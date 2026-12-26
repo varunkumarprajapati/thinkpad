@@ -8,7 +8,7 @@ import auth from "./middleware/auth.middleware.ts";
 import error from "./middleware/error.middleware.ts";
 
 import { authRoute } from "./modules/auth/auth.route.ts";
-import noteRoute from "./routes/noteRoute.js";
+import noteRoute from "./modules/notes/note.route.ts";
 import userRoute from "./modules/user/user.route.ts";
 
 import { corsOptions } from "./config/corsOptions.ts";
