@@ -8,6 +8,6 @@ export default defineConfig({
     open: true,
   },
   build: {
-    outDir: "build", // Matches CRA's output folder
+    outDir: "dist", // Matches CRA's output folder
   },
 });
