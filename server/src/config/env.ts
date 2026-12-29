@@ -17,6 +17,7 @@ export const envSchema = z.object({
 
   DATABASE_URL: z.url(),
   REDIS_URL: z.url(),
+  REDIS_PASSWORD: z.string({ error: "Redis password is required" }),
 
   SECRET_KEY: z.string().min(1),
   ACCESS_TOKEN_EXPIRES_IN: z.coerce.number().int().positive(),
