@@ -21,11 +21,7 @@ COPY package*.json ./
 RUN npm ci --omit=dev && npm cache clean --force
 
 COPY --from=builder /app/dist ./dist
-# TemplateService reads EJS templates from src/modules/email/templates relative to process.cwd()
-COPY --from=builder /app/src/modules/email/templates ./src/modules/email/templates
-
-USER node
-
-EXPOSE 8080
+# TemplateService reads EJS templates from dist/modules/email/templates relative to itself
+COPY --from=builder /app/src/modules/email/templates ./dist/modules/email/templates
 
 CMD ["node", "dist/index.js"]

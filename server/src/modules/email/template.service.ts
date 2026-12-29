@@ -10,10 +10,7 @@ export class TemplateService {
   private readonly templateDirectory: string;
 
   constructor() {
-    this.templateDirectory = path.join(
-      process.cwd(),
-      "src/modules/email/templates",
-    );
+    this.templateDirectory = path.join(import.meta.dirname, "templates");
   }
 
   async render<K extends EmailTemplateName>(

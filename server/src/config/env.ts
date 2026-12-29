@@ -13,7 +13,7 @@ export const envSchema = z.object({
     .enum(["development", "production", "test"])
     .default("development"),
 
-  PORT: z.coerce.number().int().positive().default(8080),
+  PORT: z.coerce.number().int().positive(),
 
   DATABASE_URL: z.url(),
   REDIS_URL: z.url(),
